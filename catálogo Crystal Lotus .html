@@ -1,0 +1,471 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/>import React, { useState, useEffect } from 'react';
+import { ShoppingBag, Plus, Edit2, Trash2, X, Search, Smartphone, Save, Lock, Phone, Settings, Upload, Heart, Sparkles, Gift, Instagram, Unlock } from 'lucide-react';
+
+// --- TUS 13 PRODUCTOS ---
+const InitialProducts = [
+  {
+    id: 1,
+    name: "Cuaderno Tapa Blanda Personalizable",
+    price: 7000,
+    description: "Cuaderno de tapa blanda, liviano y flexible, diseñado para adaptarse a tu estilo. Ideal para estudiar u organizarte. Encuadernación espiralada 360°.",
+    image: "https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&q=80&w=800",
+    category: "Cuadernos",
+    variants: ["48 Hojas", "60 Hojas", "80 Hojas", "Rayada", "Cuadriculada", "Lisa"],
+    inStock: true
+  },
+  {
+    id: 2,
+    name: "Cuaderno Tapa Rígida Personalizable",
+    price: 9000,
+    description: "Cuaderno resistente y duradero de tapa rígida. Superficie firme para proteger tus apuntes. Ideal para notas prolijas o planificar. Apertura 360°.",
+    image: "https://images.unsplash.com/photo-1531346878377-a51e195e8e56?auto=format&fit=crop&q=80&w=800",
+    category: "Cuadernos",
+    variants: ["48 Hojas", "60 Hojas", "80 Hojas", "Rayada", "Cuadriculada", "Lisa"],
+    inStock: true
+  },
+  {
+    id: 3,
+    name: "Anotador Tapa Rígida Personalizable",
+    price: 4000,
+    description: "Anotador de tapa rígida, resistente y duradero. Ideal para llevar a todos lados, protege tus apuntes y mantiene las hojas firmes.",
+    image: "https://images.unsplash.com/photo-1517842645767-c639042777db?auto=format&fit=crop&q=80&w=800",
+    category: "Cuadernos",
+    variants: ["30 Hojas", "50 Hojas", "Rayada", "Cuadriculada", "Lisa"],
+    inStock: true
+  },
+  {
+    id: 4,
+    name: "Anotador Tapa Blanda Personalizable",
+    price: 2500,
+    description: "Anotador liviano y flexible, perfecto para notas rápidas sin ocupar espacio. Interiores versátiles para escribir o dibujar.",
+    image: "https://images.unsplash.com/photo-1595188882375-72c0506e78ba?auto=format&fit=crop&q=80&w=800",
+    category: "Cuadernos",
+    variants: ["30 Hojas", "50 Hojas", "Rayada", "Cuadriculada", "Lisa"],
+    inStock: true
+  },
+  {
+    id: 5,
+    name: "Agenda Tapa Rígida 365 Días",
+    price: 15000,
+    description: "Agenda anual para planificar tu día a día, metas y recordatorios. Tapa resistente ideal para uso diario intenso.",
+    image: "https://images.unsplash.com/photo-1506784365847-bbad939e9335?auto=format&fit=crop&q=80&w=800",
+    category: "Agendas",
+    variants: ["Portada a elección"],
+    inStock: true
+  },
+  {
+    id: 6,
+    name: "Agenda para Pediatras",
+    price: 20000,
+    description: "Agenda profesional diseñada para pediatras. Organiza turnos, seguimiento de pacientes y notas médicas. Resistente y funcional.",
+    image: "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&q=80&w=800",
+    category: "Agendas",
+    variants: ["Pediatría"],
+    inStock: true
+  },
+  {
+    id: 7,
+    name: "Agenda para Manicuristas",
+    price: 20000,
+    description: "Agenda ideal para manicuristas. Organiza turnos, clientas y servicios. Formato anual y tapa rígida duradera.",
+    image: "https://images.unsplash.com/photo-1522337660859-02fbefca4702?auto=format&fit=crop&q=80&w=800",
+    category: "Agendas",
+    variants: ["Manicuría"],
+    inStock: true
+  },
+  {
+    id: 8,
+    name: "Photocards K-Pop Doble Faz",
+    price: 800,
+    description: "Photocards estilo coleccionable doble faz, excelente calidad. Para fans, deco o intercambio. *Precios especiales en Packs*",
+    image: "https://images.unsplash.com/photo-1612152843869-7d8719c8d002?auto=format&fit=crop&q=80&w=800",
+    category: "Merch Fanmade",
+    variants: ["Individual ($800)", "Pack x5 ($3.500)", "Pack x10 ($6.800)", "Pack x15 ($9.600)", "Pack x20 ($12.000)"],
+    inStock: true
+  },
+  {
+    id: 9,
+    name: "Libro para Colorear (20 Ilustraciones)",
+    price: 0, 
+    description: "Libro de tapa blanda con 20 dibujos listos para colorear. Relájate y estimula tu creatividad. Apto niños y adultos.",
+    image: "https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&q=80&w=800",
+    category: "Papelería Creativa",
+    variants: ["Infantil", "Adulto"],
+    inStock: true
+  },
+  {
+    id: 10,
+    name: "Pack Stickers Comunes",
+    price: 2000,
+    description: "Stickers de excelente calidad para decorar cuadernos, agendas y más. *Precio base por Pack x10*",
+    image: "https://images.unsplash.com/photo-1572375992501-4b0892d50c69?auto=format&fit=crop&q=80&w=800",
+    category: "Papelería Creativa",
+    variants: ["x10 ($2.000)", "x20 ($3.600)", "x30 ($5.100)", "x40 ($6.400)"],
+    inStock: true
+  },
+  {
+    id: 11,
+    name: "Pack Stickers Resistentes al Agua",
+    price: 2500,
+    description: "Stickers durables ideales para botellas, termos y notebooks. Resistentes al agua. *Precio base por Pack x5*",
+    image: "https://images.unsplash.com/photo-1611566026373-c6c85447dbdc?auto=format&fit=crop&q=80&w=800",
+    category: "Papelería Creativa",
+    variants: ["x5 ($2.500)", "x10 ($5.000)", "x20 ($9.000)", "x30 ($12.750)", "x40 ($16.000)"],
+    inStock: true
+  },
+  {
+    id: 12,
+    name: "Impresión de Fotos Alta Calidad",
+    price: 1000,
+    description: "Servicio de impresión fotográfica, colores nítidos y excelente terminación. Ideal recuerdos.",
+    image: "https://images.unsplash.com/photo-1552168324-d612d77725e3?auto=format&fit=crop&q=80&w=800",
+    category: "Impresiones Fotográficas",
+    variants: ["10x14 cm ($1.000)", "14x20 cm ($2.000)", "20x28 cm ($4.000)"],
+    inStock: true
+  },
+  {
+    id: 13,
+    name: "Botella Plástica 750ml",
+    price: 3500,
+    description: "Botella reutilizable liviana y práctica para el día a día. Varios colores disponibles.",
+    image: "https://images.unsplash.com/photo-1602143407151-011141950038?auto=format&fit=crop&q=80&w=800",
+    category: "Accesorios",
+    variants: ["Varios Colores"],
+    inStock: true
+  }
+];
+
+const InitialConfig = {
+  storeName: "Crystal Lotus",
+  storeSubtitle: "Regalería",
+  logoUrl: "", 
+  currency: "ARS" 
+};
+
+const CONTACT_INFO = {
+  whatsappNumber: "5491125573160", 
+  whatsappDisplay: "11 2557-3160",
+  instagramLink: "https://www.instagram.com/crystal_lotus.nb?igsh=MWJnODl2dmN1a3I3eg==",
+  instagramUser: "@crystal_lotus.nb"
+};
+
+const formatPrice = (price) => {
+  return new Intl.NumberFormat('es-AR', {
+    style: 'currency',
+    currency: 'ARS',
+    minimumFractionDigits: 0
+  }).format(price);
+};
+
+// --- COMPONENTES ---
+
+const ProductCard = ({ product, isAdmin, onEdit, onDelete }) => {
+  const whatsappLink = `https://wa.me/${CONTACT_INFO.whatsappNumber}?text=Hola Crystal Lotus! 💖 Me interesa: ${product.name} - ${formatPrice(product.price)}`;
+
+  return (
+    <div className="group relative bg-white rounded-3xl shadow-sm hover:shadow-xl hover:-translate-y-2 transition-all duration-300 overflow-hidden border-2 border-pink-100 flex flex-col h-full">
+      {product.inStock ? (
+        <div className="absolute top-3 left-3 z-10 bg-white/90 backdrop-blur text-pink-500 text-xs font-bold px-3 py-1 rounded-full shadow-sm flex items-center gap-1">
+          <Sparkles size={12} /> Disponible
+        </div>
+      ) : (
+        <div className="absolute top-3 left-3 z-10 bg-gray-800 text-white text-xs font-bold px-3 py-1 rounded-full shadow-sm">
+          Agotado
+        </div>
+      )}
+
+      <div className="relative h-64 overflow-hidden bg-pink-50">
+        <img 
+          src={product.image} 
+          alt={product.name} 
+          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+          onError={(e) => {e.target.src = 'https://images.unsplash.com/photo-1628149455676-1463e2646394?auto=format&fit=crop&q=80&w=800'}}
+        />
+        <div className="absolute inset-0 bg-pink-500/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+            <Heart className="text-white fill-current animate-bounce" size={48} />
+        </div>
+      </div>
+
+      <div className="p-5 flex flex-col flex-grow relative">
+        <div className="mb-1">
+            <span className="text-xs uppercase tracking-wider text-teal-500 font-extrabold bg-teal-50 px-2 py-1 rounded-md">{product.category}</span>
+        </div>
+        <h3 className="text-xl font-bold text-gray-700 leading-tight mb-2 font-fredoka">
+          {product.name}
+        </h3>
+        <p className="text-gray-500 text-sm line-clamp-2 mb-4 flex-grow font-medium">
+          {product.description}
+        </p>
+        
+        {product.variants && product.variants.length > 0 && product.variants[0] !== "" && (
+          <div className="flex flex-wrap gap-2 mb-4">
+            {product.variants.map((variant, idx) => (
+              <span key={idx} className="text-xs text-purple-600 px-2 py-1 rounded-full bg-purple-50 border border-purple-100">
+                {variant}
+              </span>
+            ))}
+          </div>
+        )}
+
+        <div className="flex items-center justify-between mt-auto pt-4 border-t border-dashed border-pink-200">
+          <span className="text-2xl font-black text-pink-500 font-fredoka">
+            {product.price > 0 ? formatPrice(product.price) : <span className="text-sm">Consultar</span>}
+          </span>
+          
+          {isAdmin ? (
+            <div className="flex gap-2">
+              <button 
+                onClick={() => onEdit(product)} 
+                className="p-2 bg-yellow-100 text-yellow-600 rounded-2xl hover:bg-yellow-200 transition-colors"
+              >
+                <Edit2 size={18} />
+              </button>
+              <button 
+                onClick={() => onDelete(product.id)} 
+                className="p-2 bg-red-100 text-red-500 rounded-2xl hover:bg-red-200 transition-colors"
+              >
+                <Trash2 size={18} />
+              </button>
+            </div>
+          ) : (
+            <a 
+              href={product.inStock ? whatsappLink : '#'}
+              target="_blank" 
+              rel="noopener noreferrer"
+              className={`flex items-center gap-2 px-4 py-2 rounded-2xl font-bold transition-all transform hover:scale-105 active:scale-95 ${
+                product.inStock 
+                ? 'bg-gradient-to-r from-pink-400 to-purple-400 text-white shadow-lg shadow-pink-200' 
+                : 'bg-gray-100 text-gray-400 cursor-not-allowed'
+              }`}
+            >
+              <span className="text-sm">¡Lo quiero!</span>
+              <Heart size={16} className="fill-current" />
+            </a>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const Modal = ({ isOpen, onClose, title, children }) => {
+  if (!isOpen) return null;
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-purple-900/30 backdrop-blur-sm animate-fade-in">
+      <div className="bg-white rounded-[2rem] w-full max-w-md max-h-[90vh] overflow-y-auto shadow-2xl animate-bounce-up border-4 border-white">
+        <div className="flex justify-between items-center p-5 border-b border-dashed border-gray-200 bg-pink-50 rounded-t-[1.7rem]">
+          <h2 className="text-2xl font-bold text-gray-700 font-fredoka flex items-center gap-2">
+             <Sparkles className="text-yellow-400" /> {title}
+          </h2>
+          <button onClick={onClose} className="p-2 hover:bg-white rounded-full transition-colors text-gray-400 hover:text-pink-500">
+            <X size={24} />
+          </button>
+        </div>
+        <div className="p-6">
+          {children}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// --- APP PRINCIPAL ---
+
+export default function App() {
+  const [products, setProducts] = useState(InitialProducts);
+  const [config, setConfig] = useState(InitialConfig);
+  
+  // UI State
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [isProductModalOpen, setIsProductModalOpen] = useState(false);
+  const [isConfigModalOpen, setIsConfigModalOpen] = useState(false);
+  
+  // Data State
+  const [currentProduct, setCurrentProduct] = useState(null);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("Todos");
+
+  // Forms
+  const [productForm, setProductForm] = useState({
+    name: '', price: '', description: '', image: '', category: '', variants: '', inStock: true
+  });
+  const [configForm, setConfigForm] = useState({
+    storeName: '', storeSubtitle: '', logoUrl: ''
+  });
+
+  const categories = ["Todos", ...new Set(products.map(p => p.category))];
+
+  // Local Storage
+  useEffect(() => {
+    const savedProducts = localStorage.getItem('crystalLotus_kawaii_v4_products');
+    const savedConfig = localStorage.getItem('crystalLotus_kawaii_v4_config');
+    
+    if (savedProducts) {
+        setProducts(JSON.parse(savedProducts));
+    }
+    if (savedConfig) setConfig(JSON.parse(savedConfig));
+  }, []);
+
+  useEffect(() => {
+    localStorage.setItem('crystalLotus_kawaii_v4_products', JSON.stringify(products));
+    localStorage.setItem('crystalLotus_kawaii_v4_config', JSON.stringify(config));
+  }, [products, config]);
+
+  // --- FUNCIÓN DE SEGURIDAD (PASSWORD) ---
+  const handleAdminToggle = () => {
+    if (isAdmin) {
+      setIsAdmin(false); // Si ya es admin, sale directo
+    } else {
+      // Si quiere entrar, pide contraseña
+      const password = prompt("🔒 Ingresa la contraseña de dueña:");
+      if (password === "1234") { // <--- AQUÍ PUEDES CAMBIAR TU CONTRASEÑA
+        setIsAdmin(true);
+        alert("¡Hola Dueña! Modo edición activado 💖");
+      } else if (password !== null) {
+        alert("Contraseña incorrecta 🚫");
+      }
+    }
+  };
+
+  const handleEdit = (product) => {
+    setCurrentProduct(product);
+    setProductForm({ ...product, variants: product.variants.join(', ') });
+    setIsProductModalOpen(true);
+  };
+
+  const handleDelete = (id) => {
+    if (window.confirm('¿Borrar este producto tiernis? 🥺')) {
+      setProducts(products.filter(p => p.id !== id));
+    }
+  };
+
+  const handleAddNew = () => {
+    setCurrentProduct(null);
+    setProductForm({ name: '', price: '', description: '', image: '', category: '', variants: '', inStock: true });
+    setIsProductModalOpen(true);
+  };
+
+  const handleProductSubmit = (e) => {
+    e.preventDefault();
+    const variantsArray = productForm.variants.split(',').map(v => v.trim());
+    
+    const productData = {
+      ...productForm,
+      price: parseFloat(productForm.price),
+      variants: variantsArray,
+      id: currentProduct ? currentProduct.id : Date.now()
+    };
+
+    if (currentProduct) {
+      setProducts(products.map(p => p.id === currentProduct.id ? productData : p));
+    } else {
+      setProducts([productData, ...products]);
+    }
+    setIsProductModalOpen(false);
+  };
+
+  const handleConfigSubmit = (e) => {
+    e.preventDefault();
+    setConfig({ ...config, ...configForm });
+    setIsConfigModalOpen(false);
+  };
+
+  const handleImageUpload = (e, field, setFormState, formState) => {
+    const file = e.target.files[0];
+    if (file) {
+      const imageUrl = URL.createObjectURL(file);
+      setFormState({ ...formState, [field]: imageUrl });
+    }
+  };
+
+  const filteredProducts = products.filter(product => {
+    const matchesSearch = product.name.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesCategory = selectedCategory === "Todos" || product.category === selectedCategory;
+    return matchesSearch && matchesCategory;
+  });
+
+  return (
+    <div className="min-h-screen bg-yellow-50 font-sans text-gray-700 selection:bg-pink-200 pb-20 md:pb-0">
+      
+      {/* Navbar Kawaii */}
+      <nav className="bg-white/90 backdrop-blur-md sticky top-0 z-40 shadow-sm border-b-4 border-pink-100">
+        <div className="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center">
+          
+          <div className="flex items-center gap-3">
+             {config.logoUrl ? (
+              <img src={config.logoUrl} alt="Logo" className="h-12 w-auto object-contain rounded-xl hover:rotate-3 transition-transform" />
+            ) : (
+              <div className="bg-gradient-to-tr from-pink-400 to-purple-400 p-2.5 rounded-2xl text-white shadow-lg shadow-pink-200 rotate-3">
+                <Gift size={24} />
+              </div>
+            )}
+            <div>
+              <h1 className="text-2xl font-black text-gray-800 tracking-tight font-fredoka leading-none">{config.storeName}</h1>
+              <p className="text-xs font-bold text-pink-400 tracking-widest uppercase">{config.storeSubtitle}</p>
+            </div>
+          </div>
+          
+          <div className="flex items-center gap-2">
+            {isAdmin && (
+               <button onClick={() => {setConfigForm(config); setIsConfigModalOpen(true)}} className="p-2 bg-gray-100 rounded-full text-gray-400 hover:text-purple-500 transition-colors">
+                <Settings size={20} />
+              </button>
+            )}
+            <button 
+              onClick={handleAdminToggle}
+              className={`flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold transition-all shadow-sm ${isAdmin ? 'bg-purple-500 text-white' : 'bg-white text-gray-400 border border-gray-200'}`}
+            >
+              {isAdmin ? <Unlock size={14} /> : <Lock size={14} />}
+              <span className="hidden sm:inline">{isAdmin ? 'Soy la Dueña' : 'Admin'}</span>
+            </button>
+          </div>
+        </div>
+      </nav>
+
+      {/* Hero Section */}
+      <main className="max-w-6xl mx-auto px-4 py-8 min-h-[60vh]">
+        <div className="text-center py-8 mb-6 bg-white rounded-[3rem] shadow-sm border-2 border-pink-50 relative overflow-hidden">
+          <div className="absolute top-0 left-0 w-20 h-20 bg-yellow-200 rounded-full -translate-x-10 -translate-y-10 opacity-50"></div>
+          <div className="absolute bottom-0 right-0 w-32 h-32 bg-purple-200 rounded-full translate-x-10 translate-y-10 opacity-50"></div>
+          
+          <h2 className="text-3xl md:text-5xl font-black text-gray-800 mb-2 font-fredoka relative z-10">
+            ¡Hola, <span className="text-pink-500">Crystal Lover!</span> ✨
+          </h2>
+          <p className="text-gray-500 font-medium text-lg max-w-2xl mx-auto relative z-10">
+            Cosas lindas para regalar (o regalarte). ¡Todo con mucho amor! 💖
+          </p>
+        </div>
+
+        {/* Filtros */}
+        <div className="flex flex-col md:flex-row gap-4 justify-between items-center mb-10 sticky top-24 z-30 bg-yellow-50/95 py-2 backdrop-blur-sm rounded-xl">
+          <div className="relative w-full md:w-80 group">
+            <Search size={18} className="absolute left-4 top-3.5 text-gray-400 group-focus-within:text-pink-500 transition-colors" />
+            <input
+              type="text"
+              placeholder="¿Qué buscas hoy?..."
+              className="w-full bg-white border-2 border-transparent focus:border-pink-300 shadow-sm text-gray-700 py-3 pl-12 rounded-2xl focus:outline-none transition-all placeholder-gray-400 font-medium"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+          </div>
+
+          <div className="flex gap-2 overflow-x-auto w-full md:w-auto pb-2 md:pb-0 hide-scrollbar px-1">
+            {categories.map(cat => (
+              <button
+                key={cat}
+                onClick={() => setSelectedCategory(cat)}
+                className={`px-5 py-2 rounded-2xl text-sm font-bold transition-all whitespace-nowrap transform active:scale-95 ${
+                  selectedCategory === cat 
+                  ? 'bg-pink-500 text-white shadow-lg shadow-pink-200 rotate-1' 
+                  : 'bg-white text-gray-500 hover:bg-white hover:text-pink-400 border border-gray-100'
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+
+          {isAdmin && (
+            <button 
+              onClick={handleAddNew}
+              className="w-full md:w-auto flex items-ce
